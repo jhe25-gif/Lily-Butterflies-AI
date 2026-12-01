@@ -1,0 +1,4 @@
+All PNG and JPG files are in this ZIP root, with no subfolders.
+Extract this ZIP, then upload the image files directly to GitHub at public/game-assets/.
+Do not upload the ZIP itself.
+The game code still needs to reference the new image filenames.
