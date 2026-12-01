@@ -49,3 +49,6 @@
 
 /* Exact newly uploaded garden illustration, served from Vite public assets. */
 .tp-game{background-image:url('/game-assets/download.png')}
+
+/* Center the game instruction text inside its message panel. */
+.tp-feedback{display:flex;align-items:center;justify-content:center;text-align:center}
