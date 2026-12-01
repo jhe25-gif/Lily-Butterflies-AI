@@ -158,3 +158,26 @@
 @media (max-width: 680px) {
   .spread-is-game:has(.pip-picturebook-game) .spread-game-overlay { inset: 0 !important; }
 }
+
+/* Teach / Test / Retrain: real controls over the full-spread storybook layout */
+.pip-stepper{display:flex;justify-content:space-around;gap:1%;width:100%;margin-bottom:1.5%;z-index:1;flex-shrink:0}
+.pip-stepper span{background:#fff;border-radius:50px;padding:1.5% 2%;font-size:clamp(7px,.95vw,15px);font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #b3cba6}
+.pip-stepper span.active{background:#ffe145;box-shadow:0 0 0 3px #fff,0 2px 0 #b3cba6}
+.pip-play-panel .pip-question{min-height:0;margin-bottom:1.5%;padding:2% 4%;font-size:clamp(11px,1.35vw,22px)}
+.pip-labeled-card{display:flex;flex-direction:column;align-items:stretch;gap:2%;padding:2%;cursor:default;overflow:hidden}
+.pip-labeled-card svg{flex:1;min-height:0;height:57%;object-fit:fill}
+.pip-label-choices{display:flex;gap:2%;flex:0 0 31%;min-height:0}
+.pip-label-choices button{flex:1;min-width:0;padding:1px;border:2px solid #bac7bc;border-radius:9px;background:#fff;color:#173527;font-size:clamp(7px,.8vw,13px);font-weight:900;cursor:pointer;white-space:normal;line-height:1.1}
+.pip-label-choices button.picked{background:#b8e8ff;border-color:#008ee5;box-shadow:inset 0 0 0 1px #008ee5}
+.pip-label-choices button:focus-visible{outline:3px solid #1b2b25;outline-offset:1px}
+.pip-prediction{flex:0 0 31%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:clamp(7px,.85vw,14px);line-height:1.1}
+.pip-prediction small{font-size:.9em}
+.pip-play-panel .pip-wood-board{min-height:0}
+.pip-play-panel .pip-actions{flex-shrink:0}
+.pip-play-panel .pip-success{flex-shrink:0;min-height:7%;padding:1.5% 3%}
+@media(max-width:680px){
+ .pip-stepper span{font-size:clamp(5px,1.25vw,9px);padding:2% 1%}
+ .pip-play-panel .pip-question{font-size:clamp(8px,1.6vw,13px)}
+ .pip-label-choices button{font-size:clamp(5px,1.25vw,9px);border-width:1px;border-radius:4px}
+ .pip-prediction{font-size:clamp(5px,1.25vw,9px)}
+}
