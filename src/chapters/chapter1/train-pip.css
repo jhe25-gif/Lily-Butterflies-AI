@@ -48,3 +48,50 @@
 .pip-success>span:first-child{display:grid;place-items:center;background:#2fb348;color:white;border-radius:50%;width:clamp(18px,3vw,42px);height:clamp(18px,3vw,42px);flex-shrink:0}
 .pip-photo-result{cursor:default}.pip-result-mark{position:absolute;bottom:4%;right:4%;border-radius:50%;background:white;padding:2px 7px;font-weight:900}.pip-correct{color:#159642}.pip-wrong{color:#c4372d}
 @media(max-width:680px){.pip-picturebook-game{gap:2%}.pip-story-bubble{max-width:96%}.pip-wood-board{border-width:4px;padding:2%}.pip-photo{border-width:2px;border-radius:6px}.pip-forest{padding:2%}.pip-robot-face{border-width:3px}.pip-body{border-width:3px}.pip-question{border-width:2px}.pip-story-bubble{border-width:2px}.pip-clip{display:none}.pip-actions button{border-width:2px}}
+
+/* Full-width replacement layout for the third open-book spread. */
+.spread-is-game:has(.pip-picturebook-game) .spread-game-overlay{
+  inset:5.2% 1.2% 4.2%;
+}
+.spread-is-game:has(.pip-picturebook-game) .game-area,
+.spread-is-game:has(.pip-picturebook-game) .spread-game-overlay .mini-game{
+  width:100%;height:100%;max-height:none;overflow:hidden;
+}
+.pip-picturebook-game{
+  gap:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  background:#3cbf87;
+  border-radius:17px;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 3px #e9e3ae;
+}
+.pip-story-panel,.pip-play-panel{border-radius:0}
+.pip-story-panel{border-right:2px solid #d9e7c5}
+.pip-story-panel .pip-forest,.pip-play-panel .pip-forest{
+  background:
+    radial-gradient(ellipse at 50% 4%,#29d8f4 0 22%,transparent 53%),
+    radial-gradient(ellipse at 8% 84%,#48cf50 0 19%,transparent 42%),
+    radial-gradient(ellipse at 93% 80%,#53cf53 0 20%,transparent 42%),
+    linear-gradient(180deg,#28d5f2 0%,#8cf0c5 46%,#24b45a 100%);
+}
+.pip-story-panel .pip-forest{padding:3% 3% 2%}
+.pip-play-panel .pip-forest{padding:3% 3% 2%}
+.pip-cloud-title{font-family:'Trebuchet MS',sans-serif;font-size:clamp(20px,3vw,48px);padding:2% 7%;border-radius:48% 52% 43% 50%;text-shadow:0 1px #fff}
+.pip-story-bubble{font-size:clamp(12px,1.7vw,27px);line-height:1.22;max-width:85%;padding:5% 6%}
+.pip-question{font-size:clamp(12px,1.65vw,25px);border:3px solid #173527;border-radius:48% 52% 40% 44%;padding:3% 5%;max-width:94%;min-height:17%}
+.pip-wood-board{width:98%;border:8px solid #c98135;background:#ffd79a;border-radius:22px;box-shadow:inset 0 0 0 3px #fff2cb,0 5px 0 #98622e}
+.pip-photo{border:4px solid #fff;background:#fffdf2;border-radius:14px;transition:transform .12s ease,border-color .12s ease}
+.pip-photo:hover{transform:scale(1.025)}
+.pip-photo:focus-visible,.pip-actions button:focus-visible{outline:4px solid #182c24;outline-offset:2px}
+.pip-photo-selected{border-color:#119eea;box-shadow:0 0 0 2px #008ddc}
+.pip-actions{margin:2% auto 1%}
+.pip-actions button{min-height:40px}
+.pip-success{margin-top:1%;min-height:10%;border:2px solid #e6edcb}
+@media(max-width:680px){
+ .spread-is-game:has(.pip-picturebook-game) .spread-game-overlay{inset:8% 1% 5%}
+ .pip-story-bubble{font-size:clamp(10px,2vw,15px)}
+ .pip-question{font-size:clamp(10px,2vw,15px)}
+ .pip-wood-board{border-width:4px}
+ .pip-photo{border-width:2px}
+ .pip-actions button{min-height:28px}
+}
