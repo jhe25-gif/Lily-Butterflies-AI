@@ -46,3 +46,6 @@
 .tp-work:before{display:none}
 .tp-work .tp-board{background:rgba(255,247,220,.95)}
 .tp-learning,.tp-speech,.tp-title,.tp-feedback,.tp-work h3{backdrop-filter:blur(2px)}
+
+/* Exact newly uploaded garden illustration, served from Vite public assets. */
+.tp-game{background-image:url('/game-assets/download.png')}
