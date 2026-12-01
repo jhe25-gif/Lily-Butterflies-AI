@@ -1,5 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import Book from './components/Book.jsx';
+import chapter1CoverImage from './chapters/chapter1/6e1b0e52-d352-4e33-bfd2-279f5e3fcf36.png?url';
 import {chapter1Pages} from './chapters/chapter1/pages.jsx';
 import {chapter2Pages} from './chapters/chapter2/pages.jsx';
 import {chapter3Pages} from './chapters/chapter3/pages.jsx';
@@ -12,7 +13,7 @@ const chapters=[
  {id:'chapter3',number:'03',name:'A Garden for Everyone',short:'Checking for bias and fairness',pages:chapter3Pages,bridge:'Lily and Pip looked again at the whole garden. They checked their examples, tested helpful actions, and made room for different flowers. The garden was ready for butterflies to visit!',next:'Together, they shared their discoveries at the school science fair.',emoji:'🌼'}
 ];
 function makeSpreads(){
- const result=[{id:'before-cover-illustration',kind:'illustrated',theme:'garden',chapterLabel:'THE BUTTERFLY MYSTERY',title:'Lily meets Pip',imageSrc:'/download.png',imageAlt:'Lily notices fewer butterflies than last year and asks Pip to help find and count them.'},{...cover,kind:'illustrated',imageSrc:'/Spread%202.png',imageAlt:'Pip mistakes a white butterfly for a moth, and Lily discovers Pip learned mostly from orange butterfly pictures.'}];
+ const result=[{id:'chapter1-cover-illustration',kind:'illustrated',theme:'garden',chapterLabel:'CHAPTER ONE · MACHINE LEARNING',title:'AI Learns from Examples',imageSrc:chapter1CoverImage,imageAlt:'Chapter 1: AI Learns from Examples. Lily and Pip learn to distinguish a moth from a butterfly.'},{id:'before-cover-illustration',kind:'illustrated',theme:'garden',chapterLabel:'THE BUTTERFLY MYSTERY',title:'Lily meets Pip',imageSrc:'/download.png',imageAlt:'Lily notices fewer butterflies than last year and asks Pip to help find and count them.'},{...cover,kind:'illustrated',imageSrc:'/Spread%202.png',imageAlt:'Pip mistakes a white butterfly for a moth, and Lily discovers Pip learned mostly from orange butterfly pictures.'}];
  chapters.forEach(ch=>{
   // Four spreads per chapter for this demo. Existing chapter components are unchanged.
   ch.pages.forEach((page,index)=>{result.push({...page,kind:page.id==='ch1-intro'?'illustrated':page.id.endsWith('-game')?'game':'story',...(page.id==='ch1-intro'?{imageSrc:'/Spread%204%EF%BC%883%EF%BC%89.png',imageAlt:'Lily and Pip celebrate Pip learning to recognize butterflies and introduce the healthy butterfly garden.'}:{}),chapterId:ch.id,chapterNumber:ch.number,chapterName:ch.name,chapterShort:ch.short,isChapterOpening:index===0,spreadKey:page.id});
