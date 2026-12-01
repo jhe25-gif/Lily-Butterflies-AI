@@ -52,3 +52,6 @@
 
 /* Center the game instruction text inside its message panel. */
 .tp-feedback{display:flex;align-items:center;justify-content:center;text-align:center}
+
+/* Explicit center alignment for the bottom white instruction banner. */
+.tp-game .tp-work .tp-feedback{box-sizing:border-box;display:grid!important;place-items:center!important;text-align:center!important;width:100%;margin-inline:auto;line-height:1.3}
