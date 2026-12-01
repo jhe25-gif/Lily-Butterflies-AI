@@ -13,7 +13,7 @@ const find=id=>insects.find(x=>x.id===id);
 const classify=(examples,x)=>examples.map(e=>({label:e.label,dist:e.f.reduce((s,n,i)=>s+(n-x.f[i])**2,0)})).sort((a,b)=>a.dist-b.dist)[0]?.label||'butterfly';
 const lesson=['orange','blue','white'],more=['brown','yellowMoth'],tests=['yellowMoth','yellowButterfly'];
 function Image({file,className='',alt=''}){return <img src={ROOT+file} className={className} alt={alt} draggable="false"/>}
-function Character({name,fallback}){return <img className={'tp-'+name} src={'/game-assets/'+name+'_game_transparent.png'} alt={name==='lily'?'Lily':'Pip'} draggable="false" onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback='1';e.currentTarget.src=ROOT+fallback}}}/>}
+function Character({name,fallback}){return <img className={'tp-'+name} src={'/game-assets/'+name+'_game_transparent.png'} alt={name==='lily'?'Lily, the young explorer':'Pip, the friendly AI robot'} draggable="false" loading="eager" onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback='1';e.currentTarget.src=ROOT+fallback}}}/>}
 function Bug({item}){return <div className="tp-bug"><Image file={item.file} alt={item.name}/></div>}
 export default function Game({onComplete}){
 const [stage,setStage]=useState('label'),[pos,setPos]=useState(0),[examples,setExamples]=useState([]),[results,setResults]=useState([]),[feedback,setFeedback]=useState(''),[stars,setStars]=useState(0);
@@ -28,7 +28,7 @@ return <section className="tp-game" aria-label="Train Pip butterfly recognition 
 <Image file="garden_background_reference.jpg" className="tp-bg"/>
 <div className="tp-title">Train Pip! <span>🦋</span></div>
 <div className="tp-speech">{prompt}</div>
-<div className="tp-cast"><Character name="lily" fallback="lily_kneeling.png"/><Character name="pip" fallback="pip_pointing.png"/></div>
+<div className="tp-cast" aria-label="Lily and Pip"><Character name="lily" fallback="lily_kneeling.png"/><Character name="pip" fallback="pip_pointing.png"/></div>
 <div className="tp-learning">AI learns from examples. Different pictures help Pip make better predictions!</div>
 </div>
 <div className="tp-work">

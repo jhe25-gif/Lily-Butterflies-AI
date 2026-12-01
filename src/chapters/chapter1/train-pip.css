@@ -28,3 +28,12 @@
 .tp-feedback{width:100%;min-height:7%;border-radius:30px;background:#fffdf0;padding:1.5% 3%;font-size:clamp(9px,1vw,15px);line-height:1.25;font-weight:800}
 .tp-stars{display:flex;justify-content:center;gap:6%;color:#e3d6a8;font-size:clamp(13px,1.6vw,23px);line-height:1}.tp-stars .earned{color:#f8b632;text-shadow:0 1px 1px #fff}
 @media(max-width:680px){.tp-title{font-size:clamp(12px,3vw,23px)}.tp-speech{font-size:clamp(9px,1.9vw,15px)}.tp-work{padding:3% 2%}.tp-steps span{font-size:clamp(6px,1.15vw,10px);padding:2% 1%}.tp-work h3{font-size:clamp(10px,2vw,17px)}.tp-board{border-width:3px;border-radius:11px}.tp-buttons button,.tp-bottom button{font-size:clamp(7px,1.4vw,12px);border-width:1px;border-radius:9px}.tp-learning,.tp-feedback{font-size:clamp(7px,1.3vw,12px)}.tp-bug{border-radius:8px;padding:1%}}
+
+/* Standalone transparent character art: preserve the complete silhouette without clipping. */
+.tp-cast{left:2%;right:2%;bottom:12%;height:55%;align-items:flex-end;gap:0;overflow:visible}
+.tp-cast img{width:48%;height:100%;max-width:48%;max-height:100%;object-fit:contain;object-position:center bottom;flex:0 1 48%;filter:drop-shadow(0 6px 5px rgba(29,83,64,.15))}
+.tp-cast .tp-lily{height:100%;transform:translateX(3%)}
+.tp-cast .tp-pip{height:94%;transform:translateX(-3%)}
+.tp-scene{isolation:isolate}
+.tp-bg{z-index:-1}
+@media(max-width:680px){.tp-cast{bottom:14%;height:49%}.tp-cast img{width:49%;max-width:49%}}
