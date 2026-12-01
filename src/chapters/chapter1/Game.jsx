@@ -30,23 +30,49 @@ function InsectArt({item}){
 function Forest({children}){return <div className="pip-forest"><span className="pip-canopy pip-canopy-a"/><span className="pip-canopy pip-canopy-b"/><span className="pip-flower pip-flower-a">🌺</span><span className="pip-flower pip-flower-b">🌼</span><span className="pip-flower pip-flower-c">🌸</span>{children}</div>}
 function StoryScene(){return <Forest><div className="pip-cloud-title">🌿 Train Pip! 🌿</div><div className="pip-story-bubble">Let's teach Pip to recognize butterflies! Can you help us choose pictures for training?</div><div className="pip-characters" aria-label="Lily and Pip"><div className="pip-lily"><div className="pip-hair"/><div className="pip-face"><span>● ◡ ●</span></div><div className="pip-body">✿</div><div className="pip-pack"/></div><div className="pip-robot"><div className="pip-antenna"/><div className="pip-robot-face">◡‿◡</div><div className="pip-robot-body">❧</div><div className="pip-robot-arm">🦋</div></div></div><div className="pip-scattered-photos">🦋 &nbsp; 🌼 &nbsp; 🪰</div></Forest>}
 export default function Game({onComplete}){
- const [stage,setStage]=useState('choose'),[selected,setSelected]=useState([]),[training,setTraining]=useState([]),[round,setRound]=useState(0),[results,setResults]=useState([]),[notice,setNotice]=useState('');
- const ids=stage==='add'?EXTRA:FIRST;
- const toggle=id=>{setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);setNotice('')};
- const train=()=>{const batch=ids.map(id=>({id,f:get(id).f,label:selected.includes(id)?'butterfly':'not'}));const next=stage==='add'?[...training,...batch]:batch;if(!next.some(x=>x.label==='butterfly')||!next.some(x=>x.label==='not')){setNotice('Choose some butterflies, but leave other insects unselected.');return}setTraining(next);setRound(stage==='add'?2:1);setStage('test');setNotice('Pip learned from your choices. Now test its predictions!')};
- const test=()=>{const next=TEST.map(id=>({...get(id),prediction:classify(training,get(id))}));setResults(next);setStage('results');setNotice(next.every(x=>x.prediction===x.truth)?'Pip got them all right!':'Pip made a mistake. More examples may help!');if(round===2)onComplete?.('chapter1')};
- const reset=()=>{setStage('choose');setSelected([]);setTraining([]);setRound(0);setResults([]);setNotice('')};
+ const [stage,setStage]=useState('teach');
+ const [labels,setLabels]=useState({});
+ const [training,setTraining]=useState([]);
+ const [round,setRound]=useState(1);
+ const [results,setResults]=useState([]);
+ const [notice,setNotice]=useState('');
+ const ids=stage==='improve'?EXTRA:FIRST;
+ const choose=(id,label)=>{setLabels(old=>({...old,[id]:label}));setNotice('')};
+ const train=()=>{
+  if(ids.some(id=>!labels[id])){setNotice('Label every picture as Butterfly or Not Butterfly before training.');return;}
+  const batch=ids.map(id=>({id,f:get(id).f,label:labels[id]}));
+  const next=stage==='improve'?[...training,...batch]:batch;
+  if(!next.some(x=>x.label==='butterfly')||!next.some(x=>x.label==='not')){setNotice('Pip needs examples from both groups. Check your labels.');return;}
+  setTraining(next);setStage('test');setNotice('Pip has learned from your labels. Now test Pip with new insects!');
+ };
+ const test=()=>{
+  const next=TEST.map(id=>({...get(id),prediction:classify(training,get(id))}));
+  setResults(next);setStage('results');
+  setNotice(next.every(x=>x.prediction===x.truth)?'All predictions were correct this time! Try adding more examples to see what changes.':'Pip made a mistake! Add more examples and try again.');
+  if(round===2)onComplete?.('chapter1');
+ };
+ const improve=()=>{setStage('improve');setLabels({});setRound(2);setNotice('Help Pip learn again with new pictures. Label each one!')};
+ const reset=()=>{setStage('teach');setLabels({});setTraining([]);setRound(1);setResults([]);setNotice('')};
+ const step=stage==='teach'?1:stage==='test'||stage==='results'&&round===1?2:3;
  return <section className="mini-game pip-picturebook-game" aria-label="Train Pip interactive machine learning activity">
- <div className="pip-story-panel"><StoryScene/></div>
- <div className="pip-play-panel"><Forest>
- <div className="pip-question">{stage==='choose'?'Pick pictures to train Pip. Which ones are butterflies?':stage==='add'?'Add new examples. Which are butterflies?':stage==='test'?'Ready to test Pip on new pictures?':'How did Pip do?'}</div>
- <div className="pip-wood-board"><div className="pip-clip"/>
- <div className="pip-card-grid">{(stage==='choose'||stage==='add'?ids:stage==='test'?TEST:results.map(x=>x.id)).map(id=>{const item=get(id),picked=selected.includes(id),result=results.find(x=>x.id===id);return stage==='choose'||stage==='add'?<button type="button" className={'pip-photo '+(picked?'pip-photo-selected':'')} key={id} onClick={()=>toggle(id)} aria-pressed={picked} aria-label={item.name+', '+(picked?'selected as butterfly':'not selected as butterfly')}><InsectArt item={item}/><span className="pip-photo-mark" aria-hidden="true">{picked?'✓':''}</span></button>:<div className="pip-photo pip-photo-result" key={id}><InsectArt item={item}/>{result&&<span className={'pip-result-mark '+(result.prediction===result.truth?'pip-correct':'pip-wrong')}>{result.prediction===result.truth?'✓':'✗'}</span>}</div>})}</div>
- </div>
- <div className="pip-actions">
- {(stage==='choose'||stage==='add')?<><button type="button" className="pip-clear" onClick={()=>{setSelected([]);setNotice('')}}>↻ Clear</button><button type="button" className="pip-train" onClick={train}>▶ {stage==='add'?'Retrain Pip!':'Train Pip!'}</button><span className="pip-count">{selected.length} selected</span></>:stage==='test'?<button type="button" className="pip-train" onClick={test}>▶ Test Pip!</button>:<><button type="button" className="pip-clear" onClick={reset}>↻ Restart</button><button type="button" className="pip-train" onClick={()=>{if(round===1){setSelected([]);setStage('add');setNotice('Select any new butterflies and leave moths unselected.')}else reset()}}>{round===1?'＋ Add Pictures':'Play Again'}</button><span className="pip-count">{results.filter(x=>x.prediction===x.truth).length}/{results.length} correct</span></>}
- </div>
- <div className="pip-success" role="status" aria-live="polite"><span>✓</span><span>{notice||(stage==='choose'?'Choose the butterflies, then press Train Pip!':stage==='add'?'More examples can help Pip learn.':'Pip learns from the pictures you label!')}</span></div>
- </Forest></div>
+  <div className="pip-story-panel"><StoryScene/></div>
+  <div className="pip-play-panel"><Forest>
+   <div className="pip-stepper" aria-label="Game progress"><span className={step===1?'active':''}>1 Teach Pip!</span><span className={step===2?'active':''}>2 Test Pip!</span><span className={step===3?'active':''}>3 Help Pip Learn Again!</span></div>
+   <div className="pip-question">{stage==='teach'?'Step 1: Teach Pip! Choose Butterfly or Not Butterfly for every picture.':stage==='improve'?'Step 3: Add more examples! Label these new pictures.':stage==='test'?'Step 2: Test Pip! These insects are new to Pip.':'Look at Pip’s predictions. Did Pip get them right?'}</div>
+   <div className="pip-wood-board"><div className="pip-clip"/><div className="pip-card-grid">{(stage==='teach'||stage==='improve'?ids:TEST).map(id=>{
+    const item=get(id),result=results.find(x=>x.id===id);
+    return <div className="pip-photo pip-labeled-card" key={id}><InsectArt item={item}/>
+    {stage==='teach'||stage==='improve'?<div className="pip-label-choices">
+      <button type="button" className={labels[id]==='butterfly'?'picked':''} aria-pressed={labels[id]==='butterfly'} onClick={()=>choose(id,'butterfly')}>🦋 Butterfly</button>
+      <button type="button" className={labels[id]==='not'?'picked':''} aria-pressed={labels[id]==='not'} onClick={()=>choose(id,'not')}>✕ Not Butterfly</button>
+     </div>:<div className="pip-prediction">{result?<><strong className={result.prediction===result.truth?'pip-correct':'pip-wrong'}>{result.prediction===result.truth?'✓':'✗'} Pip: {result.prediction==='butterfly'?'Butterfly':'Not Butterfly'}</strong><small>Actual: {result.truth==='butterfly'?'Butterfly':'Not Butterfly'}</small></>:<span>New picture</span>}</div>}
+    </div>})}</div></div>
+   <div className="pip-actions">
+    {(stage==='teach'||stage==='improve')?<><button type="button" className="pip-clear" onClick={()=>{setLabels({});setNotice('')}}>↻ Clear</button><button type="button" className="pip-train" onClick={train}>▶ {stage==='improve'?'Retrain Pip!':'Train Pip!'}</button><span className="pip-count">{ids.filter(id=>labels[id]).length}/{ids.length} labeled</span></>:
+    stage==='test'?<button type="button" className="pip-train" onClick={test}>▶ Test Pip!</button>:
+    <><button type="button" className="pip-clear" onClick={reset}>↻ Restart</button><button type="button" className="pip-train" onClick={round===1?improve:reset}>{round===1?'＋ Add Pictures & Retrain':'Play Again'}</button><span className="pip-count">{results.filter(x=>x.prediction===x.truth).length}/{results.length} correct</span></>}
+   </div>
+   <div className="pip-success" role="status" aria-live="polite"><span>✓</span><span>{notice||(stage==='teach'?'Label all six insects to teach Pip.':stage==='improve'?'More varied examples may improve predictions.':'Pip learns from the examples you provide!')}</span></div>
+  </Forest></div>
  </section>
 }
