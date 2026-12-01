@@ -16,6 +16,7 @@ function makeSpreads(){
  chapters.forEach(ch=>{
   // Four spreads per chapter for this demo. Existing chapter components are unchanged.
   ch.pages.forEach((page,index)=>result.push({...page,kind:page.id==='ch1-intro'?'illustrated':page.id.endsWith('-game')?'game':'story',...(page.id==='ch1-intro'?{imageSrc:'/Spread%204%EF%BC%883%EF%BC%89.png',imageAlt:'Lily and Pip celebrate Pip learning to recognize butterflies and introduce the healthy butterfly garden.'}:{}),chapterId:ch.id,chapterNumber:ch.number,chapterName:ch.name,chapterShort:ch.short,isChapterOpening:index===0,spreadKey:page.id}));
+  if(ch.id==='chapter1') result.push({id:'ch1-learning-takeaways',kind:'illustrated',theme:'garden',chapterId:ch.id,chapterNumber:ch.number,chapterName:ch.name,chapterShort:ch.short,chapterLabel:'CHAPTER ONE · MACHINE LEARNING',title:'What Did We Learn About AI?',imageSrc:'/AI-Learning-Takeaways.png',imageAlt:'Lily and Pip explain how AI learns from training pictures and how diverse examples can improve predictions.'});
   result.push({id:`${ch.id}-bridge`,kind:'bridge',theme:'garden',chapterId:ch.id,chapterLabel:ch.pages[0].chapterLabel,chapterNumber:ch.number,chapterName:ch.name,title:'One clue leads to another',subtitle:ch.next,illustration:ch.emoji,bridge:ch.bridge});
  });
  result.push(ending);
