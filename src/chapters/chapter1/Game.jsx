@@ -1,54 +1,37 @@
 import React,{useState} from 'react';
 import './train-pip.css';
-// Genuine supervised 1-nearest-neighbor learning from the reader's labels.
-// Features are illustrative numerical descriptors, not extracted from pixels.
-const INSECTS=[
-{id:'yellowMoth',name:'Yellow moth',kind:'moth',color:'#f6d53e',truth:'not',f:[.92,.42,.48]},
-{id:'greenMoth',name:'Green moth',kind:'moth',color:'#9bd38a',truth:'not',f:[.75,.25,.48]},
-{id:'goldMoth',name:'Golden moth',kind:'moth',color:'#eeb94d',truth:'not',f:[.82,.55,.50]},
-{id:'testYellowMoth',name:'Yellow moth',kind:'moth',color:'#f6d53e',truth:'not',f:[.90,.43,.51]},
-{id:'testYellowButterfly',name:'Yellow butterfly',kind:'butterfly',color:'#f6d53e',truth:'butterfly',f:[.90,.43,.88]},
-{id:'orange',name:'Orange butterfly',kind:'butterfly',color:'#f9a52e',truth:'butterfly',f:[.65,1,.92]},
-{id:'white',name:'White butterfly',kind:'butterfly',color:'#f8faf4',truth:'butterfly',f:[.95,0,.85]},
-{id:'moth',name:'Brown moth',kind:'moth',color:'#b99070',truth:'not',f:[.65,.10,.48]},
-{id:'blue',name:'Blue butterfly',kind:'butterfly',color:'#4d99e9',truth:'butterfly',f:[.62,0,.92]},
-{id:'yellow',name:'Yellow butterfly',kind:'butterfly',color:'#f6d53e',truth:'butterfly',f:[.92,.42,.90]},
-{id:'dragonfly',name:'Dragonfly',kind:'dragonfly',color:'#8acfd8',truth:'not',f:[.20,.30,.04]},
-{id:'paleMoth',name:'Pale moth',kind:'moth',color:'#d5c7a8',truth:'not',f:[.88,.05,.52]},
-{id:'gold',name:'Golden butterfly',kind:'butterfly',color:'#f8bb51',truth:'butterfly',f:[.72,.92,.88]},
-{id:'testMoth',name:'Dusky moth',kind:'moth',color:'#ac9a88',truth:'not',f:[.67,.12,.55]},
-{id:'pinkMoth',name:'Pink moth',kind:'moth',color:'#e99bb5',truth:'not',f:[.72,.65,.50]},
-{id:'testPaleMoth',name:'Cream moth',kind:'moth',color:'#eee1b9',truth:'not',f:[.90,.08,.58]}
+const ROOT='/game-assets/train_pip_assets_flat_upload/';
+const data=[
+{id:'orange',name:'Orange butterfly',file:'orange_butterfly.png',truth:'butterfly',f:[.8,.85,.9]},
+{id:'blue',name:'Blue butterfly',file:'blue_butterfly.png',truth:'butterfly',f:[.2,.8,.9]},
+{id:'white',name:'White butterfly',file:'realistic_style_insect_sheet.png',truth:'butterfly',f:[.05,.75,.87]},
+{id:'brown',name:'Brown moth',file:'brown_moth.png',truth:'not',f:[.45,.4,.3]},
+{id:'yellowMoth',name:'Yellow moth',file:'brown_moth.png',truth:'not',f:[.9,.55,.32]},
+{id:'yellowButterfly',name:'Yellow butterfly',file:'orange_butterfly.png',truth:'butterfly',f:[.9,.55,.88]}
 ];
-const FIRST=['orange','white','blue','yellow','dragonfly'];
-const EXTRA=['moth','paleMoth','pinkMoth','yellowMoth','greenMoth','goldMoth'];
-const TEST=['testYellowMoth','testYellowButterfly'];
-const get=id=>INSECTS.find(i=>i.id===id);
-const classify=(training,item)=>training.map(t=>({label:t.label,d:Math.sqrt(t.f.reduce((s,n,i)=>s+(n-item.f[i])**2,0))})).sort((a,b)=>a.d-b.d)[0]?.label;
-function InsectArt({item}){
- const butterfly=item.kind==='butterfly',moth=item.kind==='moth';
- return <svg viewBox="0 0 180 130" role="img" aria-label={item.name} className="pip-insect-svg">
- <defs><radialGradient id={'wing-'+item.id}><stop stopColor="#fff9c9"/><stop offset="1" stopColor={item.color}/></radialGradient></defs>
- <rect width="180" height="130" rx="12" fill="#74b66a"/><path d="M0 108Q35 62 75 106T180 90V130H0Z" fill="#4e9d59"/><circle cx="22" cy="25" r="9" fill="#f5d956"/><circle cx="153" cy="108" r="8" fill="#ffdedc"/><path d="M0 22Q35 30 65 0M125 0Q146 29 180 24" fill="none" stroke="#368c45" strokeWidth="11"/>
- {butterfly?<g stroke="#4b392a" strokeWidth="3"><path d="M88 64C43 4 19 23 29 65C35 87 67 80 88 70Z" fill={'url(#wing-'+item.id+')'}/><path d="M92 64C137 4 161 23 151 65C145 87 113 80 92 70Z" fill={'url(#wing-'+item.id+')'}/><path d="M88 68C45 75 40 110 72 106L90 79Z" fill={item.color}/><path d="M92 68C135 75 140 110 108 106L90 79Z" fill={item.color}/><path d="M44 48L63 62M136 48L117 62" stroke="#fff7da" strokeWidth="5"/></g>:moth?<g stroke="#715642" strokeWidth="3"><path d="M88 67C53 12 17 37 25 78C35 105 70 91 89 78Z" fill={item.color}/><path d="M92 67C127 12 163 37 155 78C145 105 110 91 91 78Z" fill={item.color}/><circle cx="51" cy="68" r="12" fill="#e9cf9b" stroke="#765b43"/><circle cx="129" cy="68" r="12" fill="#e9cf9b" stroke="#765b43"/><circle cx="51" cy="68" r="5" fill="#765b43"/><circle cx="129" cy="68" r="5" fill="#765b43"/></g>:<g stroke="#528d8d" strokeWidth="2"><ellipse cx="64" cy="45" rx="37" ry="12" transform="rotate(-25 64 45)" fill="#d9f7f0" fillOpacity=".9"/><ellipse cx="116" cy="45" rx="37" ry="12" transform="rotate(25 116 45)" fill="#d9f7f0" fillOpacity=".9"/><ellipse cx="64" cy="80" rx="37" ry="12" transform="rotate(25 64 80)" fill="#d9f7f0" fillOpacity=".9"/><ellipse cx="116" cy="80" rx="37" ry="12" transform="rotate(-25 116 80)" fill="#d9f7f0" fillOpacity=".9"/><path d="M90 40V119" stroke="#9d713a" strokeWidth="8"/></g>}
- <ellipse cx="90" cy="70" rx={moth?10:6} ry="24" fill="#66412f"/><circle cx="90" cy="47" r="7" fill="#795039"/><path d="M87 45Q75 30 72 32M93 45Q105 30 108 32" stroke="#513829" strokeWidth="2" fill="none"/></svg>;
-}
-
-function Forest({children}){return <div className="pip-forest"><span className="pip-canopy pip-canopy-a"/><span className="pip-canopy pip-canopy-b"/><span className="pip-flower pip-flower-a">🌺</span><span className="pip-flower pip-flower-b">🌼</span><span className="pip-flower pip-flower-c">🌸</span>{children}</div>}
-function StoryScene({stage,round}){return <Forest><div className="pip-cloud-title">🌿 Train Pip! 🌿</div><div className="pip-story-bubble">{stage==='teach'?"Let's teach Pip what butterflies look like!":stage==='improve'?"These are moths, not butterflies. Let's show Pip more examples!":stage==='test'?"Both insects are yellow. Can Pip tell them apart?":"Color is not the only clue. More examples can help AI learn!"}</div><div className="pip-characters" aria-label="Lily and Pip"><div className="pip-lily"><div className="pip-hair"/><div className="pip-face"><span>● ◡ ●</span></div><div className="pip-body">✿</div><div className="pip-pack"/></div><div className="pip-robot"><div className="pip-antenna"/><div className="pip-robot-face">◡‿◡</div><div className="pip-robot-body">❧</div><div className="pip-robot-arm">🦋</div></div></div><div className="pip-scattered-photos">🦋 &nbsp; 🌼 &nbsp; 🪰</div></Forest>}
+const initial=['orange','blue','white'],extra=['brown','yellowMoth'],tests=['yellowMoth','yellowButterfly'];
+const get=id=>data.find(x=>x.id===id);
+const predict=(examples,x)=>examples.map(e=>({label:e.label,d:e.f.reduce((s,n,i)=>s+(n-x.f[i])**2,0)})).sort((a,b)=>a.d-b.d)[0]?.label;
+function Art({name,className=''}){return <img className={className} src={ROOT+name} alt="" draggable="false"/>}
+function Insect({item}){return <div className="tp-insect"><Art name={item.file} className={'tp-insect-img '+(item.id==='white'?'tp-sheet':'')}/></div>}
 export default function Game({onComplete}){
- const [stage,setStage]=useState('teach'),[index,setIndex]=useState(0),[training,setTraining]=useState([]),[results,setResults]=useState([]),[notice,setNotice]=useState('');
- const learning=stage==='teach'||stage==='improve',ids=stage==='teach'?FIRST:EXTRA,item=learning?get(ids[index]):null,step=stage==='teach'?1:stage==='improve'?2:3;
- const label=value=>{if(value!==item.truth){setNotice(stage==='improve'?'This is a moth, not a butterfly. Try again!':'Look closely and try again!');return;}setTraining(old=>[...old,{id:item.id,f:item.f,label:value}]);setNotice('');if(index+1<ids.length)setIndex(index+1);else{setIndex(0);setStage(stage==='teach'?'improve':'test');}};
- const test=()=>{const next=TEST.map(id=>({...get(id),prediction:classify(training,get(id))}));setResults(next);setStage('results');if(next.every(x=>x.prediction===x.truth))onComplete?.('chapter1');};
- const reset=()=>{setStage('teach');setIndex(0);setTraining([]);setResults([]);setNotice('');};
- return <section className="mini-game pip-picturebook-game" aria-label="Train Pip">
- <div className="pip-story-panel"><StoryScene stage={stage}/></div><div className="pip-play-panel"><Forest>
- <div className="pip-stepper">{['Teach Pip!','Add Moths!','Test Pip!'].map((name,i)=><span key={name} className={step===i+1?'active':''}>{i+1} {name}</span>)}</div>
- <div className="pip-question">{stage==='teach'?'Is this a butterfly?':stage==='improve'?'Teach Pip about moths!':stage==='test'?'Can Pip tell these yellow insects apart?':'Look at Pip’s predictions!'}</div>
- <div className="pip-wood-board"><div className="pip-clip"/><div className="pip-card-grid" style={{gridTemplateColumns:learning?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))',gridTemplateRows:'minmax(0,1fr)'}}>
- {learning?<div className="pip-photo pip-labeled-card" key={item.id}><InsectArt item={item}/><div className="pip-label-choices" style={{flexBasis:'23%'}}><button type="button" onClick={()=>label('butterfly')}>🦋 Butterfly</button><button type="button" onClick={()=>label('not')}>Not Butterfly</button></div></div>:TEST.map(id=>{const insect=get(id),result=results.find(x=>x.id===id);return <div className="pip-photo pip-labeled-card" key={id}><InsectArt item={insect}/><div className="pip-prediction">{result?<><strong className={result.prediction===result.truth?'pip-correct':'pip-wrong'}>{result.prediction===result.truth?'✓':'✗'} Pip: {result.prediction==='butterfly'?'Butterfly':'Not Butterfly'}</strong><small>Actual: {insect.name}</small></>:<span>New picture</span>}</div></div>})}
- </div></div><div className="pip-actions">{learning?<><span className="pip-count">Picture {index+1} of {ids.length}</span><span className="pip-count">{training.length} examples collected</span></>:<button type="button" className="pip-train" onClick={stage==='test'?test:reset}>{stage==='test'?'▶ Test Pip!':'Play Again'}</button>}</div>
- <div className="pip-success" role="status" aria-live="polite"><span>{notice?'!':'✓'}</span><span>{notice||(stage==='teach'?'Choose a label to teach Pip.':stage==='improve'?'Add each moth to Pip’s training examples.':stage==='test'?'Pip has learned from your examples.':results.every(x=>x.prediction===x.truth)?'Great job! Pip can tell these two insects apart.':'AI can make mistakes. Try again!')}</span></div>
- </Forest></div></section>
+ const [stage,setStage]=useState('teach'),[pos,setPos]=useState(0),[examples,setExamples]=useState([]),[results,setResults]=useState([]),[message,setMessage]=useState('');
+ const learning=stage==='teach'||stage==='improve',ids=stage==='teach'?initial:extra, insect=learning?get(ids[pos]):null;
+ const add=(label)=>{if(label!==insect.truth){setMessage('Look closely! Try the other label.');return}setExamples(old=>[...old,{f:insect.f,label}]);setMessage('Great! Pip learned from your example.');if(pos===ids.length-1){setPos(0);setStage(stage==='teach'?'firstTest':'improvedTest')}else setPos(pos+1)};
+ const runTest=()=>{const next=tests.map(id=>{const x=get(id);return {...x,prediction:predict(examples,x)}});setResults(next);setStage(stage==='firstTest'?'firstResults':'finalResults');if(stage==='improvedTest'&&next.every(x=>x.prediction===x.truth))onComplete?.('chapter1')};
+ const restart=()=>{setStage('teach');setPos(0);setExamples([]);setResults([]);setMessage('')};
+ const before=stage==='firstTest'||stage==='firstResults',after=stage==='improvedTest'||stage==='finalResults';
+ const resultStage=stage==='firstResults'||stage==='finalResults';
+ return <section className="mini-game pip-picturebook-game tp-game" aria-label="Train Pip interactive machine learning game">
+ <div className="tp-scene"><Art name="garden_background_reference.jpg" className="tp-bg"/><div className="tp-scene-shade"/>
+ <div className="tp-title">Train Pip! <span>🦋</span></div>
+ <div className="tp-speech">{stage==='teach'?'Let’s teach Pip with butterfly pictures!':stage==='firstResults'?'Hmm… Pip is mixing up yellow moths and butterflies!':stage==='improve'?'Add moth pictures so Pip can learn the difference!':stage==='finalResults'?'Pip learned from your new examples!':'Can Pip tell a yellow moth from a yellow butterfly?'}</div>
+ <div className="tp-cast"><Art name={stage==='finalResults'?'lily_happy.png':stage==='improve'?'lily_thinking.png':'lily_kneeling.png'} className="tp-character tp-lily"/><Art name={stage==='finalResults'?'pip_celebrate.png':stage==='improve'?'pip_thinking.png':'pip_pointing.png'} className="tp-character tp-pip"/></div>
+ <div className="tp-learning">AI learns from examples. Different pictures help Pip make better predictions!</div></div>
+ <div className="tp-work"><div className="tp-steps"><span className={stage==='teach'?'on':''}>1. Label</span><span className={before?'on':''}>2. Test</span><span className={stage==='improve'?'on':''}>3. Add moths</span><span className={after?'on':''}>4. Retest</span></div>
+ <h3>{stage==='teach'?'Is this a butterfly?':stage==='improve'?'Teach Pip: Butterfly or Not Butterfly?':resultStage?'What did Pip predict?':'Test Pip with new pictures!'}</h3>
+ <div className="tp-board">{learning?<><div className="tp-feature"><Insect item={insect}/><strong>{insect.name}</strong></div><div className="tp-buttons"><button onClick={()=>add('butterfly')}>🦋 Butterfly</button><button onClick={()=>add('not')}>✕ Not Butterfly</button></div></>:<div className="tp-tests">{tests.map(id=>{const x=get(id),r=results.find(v=>v.id===id);return <div className="tp-test" key={id}><Insect item={x}/><strong>{x.name}</strong>{r?<span className={r.prediction===r.truth?'good':'bad'}>{r.prediction===r.truth?'✓':'✕'} Pip: {r.prediction==='butterfly'?'Butterfly':'Not Butterfly'}</span>:<span>New picture</span>}</div>})}</div>}</div>
+ <div className="tp-bottom">{learning?<span>Picture {pos+1} of {ids.length} · {examples.length} examples collected</span>:resultStage?<button onClick={()=>{if(stage==='firstResults'){setStage('improve');setResults([]);setMessage('')}else restart()}}>{stage==='firstResults'?'Add moth pictures →':'Play again ↻'}</button>:<button onClick={runTest}>▶ Test Pip!</button>}</div>
+ <p className="tp-feedback" role="status" aria-live="polite">{resultStage?(stage==='firstResults'?'Pip needs more kinds of training pictures. Let’s add moths!':'Great work! More varied examples helped Pip distinguish moths and butterflies.'):message||(learning?'Choose the correct label to train Pip.':'Click Test Pip to check what it learned.')}</p>
+ </div></section>
 }
